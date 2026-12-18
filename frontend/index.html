@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Easy Hospital Management System</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- INDIVIDUAL LOGIN & REGISTRATION VIEW -->
+  <div id="authView" class="auth-screen">
+    <div class="auth-shell">
+      <div class="auth-hero">
+        <div class="auth-hero-badge">EasyCare Clinical Suite</div>
+        <h2>Smart, Simple Hospital Care &amp; Billing</h2>
+        <p>Built with HTML, CSS, JavaScript, a C Backend Server, and SQLite for fast, reliable record management.</p>
+        <div class="auth-hero-features">
+          <div class="hero-feature-item">
+            <span class="hero-dot"></span>
+            <span>Individual Patient &amp; Hospital Staff Portals</span>
+          </div>
+          <div class="hero-feature-item">
+            <span class="hero-dot"></span>
+            <span>Real-time Doctor Scheduling &amp; Completion</span>
+          </div>
+          <div class="hero-feature-item">
+            <span class="hero-dot"></span>
+            <span>Live Bill Calculation &amp; Printable Hospital Receipts</span>
+          </div>
+        </div>
+        <div class="auth-hero-footer">Powered by C Language + SQLite3</div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+              <path d="M12 7v10M7 12h10"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>EasyCare HMS</h1>
+            <p>Sign in to continue</p>
+          </div>
+        </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="tabPatientLogin" data-auth-tab="patient-login">Patient Login</button>
+        <button type="button" class="auth-tab" id="tabHospitalLogin" data-auth-tab="hospital-login">Hospital Login</button>
+        <button type="button" class="auth-tab" id="tabPatientRegister" data-auth-tab="patient-register">New Patient Register</button>
+      </div>
+
+      <div id="authAlertBox" class="alert-box hidden" role="status" aria-live="polite">
+        <span id="authAlertMessage"></span>
+      </div>
+
+      <!-- LOGIN FORM (used for both Patient Login & Hospital Management Login) -->
+      <form id="loginForm" class="auth-form" novalidate>
+        <input type="hidden" id="loginRole" value="patient" />
+        <p class="auth-subtitle" id="loginSubtitle">Sign in with your individual patient account to view your appointments and bills.</p>
+
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="Enter your username" required />
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <div class="password-input-wrap">
+            <input type="password" id="loginPassword" placeholder="Enter your password" required />
+            <button type="button" class="toggle-pass-btn" id="toggleLoginPassword" aria-label="Show or hide password">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="btnLoginSubmit">Login as Patient</button>
+      </form>
+
+      <!-- NEW PATIENT SELF-REGISTRATION FORM -->
+      <form id="registerForm" class="auth-form hidden" novalidate>
+        <p class="auth-subtitle">Create your personal patient login account and register in our hospital.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="regUsername">Username</label>
+            <input type="text" id="regUsername" placeholder="e.g., kiran" required />
+          </div>
+
+          <div class="form-group">
+            <label for="regPassword">Password</label>
+            <div class="password-input-wrap">
+              <input type="password" id="regPassword" placeholder="At least 4 characters" required />
+              <button type="button" class="toggle-pass-btn" id="toggleRegPassword" aria-label="Show or hide password">Show</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="regName">Full Name</label>
+            <input type="text" id="regName" placeholder="e.g., Kiran Rao" required />
+          </div>
+
+          <div class="form-group">
+            <label for="regAge">Age</label>
+            <input type="number" id="regAge" min="0" max="120" placeholder="e.g., 20" required />
+          </div>
+
+          <div class="form-group">
+            <label for="regGender">Gender</label>
+            <select id="regGender" required>
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="regPhone">Phone Number</label>
+            <input type="text" id="regPhone" placeholder="e.g., 9876543210" required />
+          </div>
+
+          <div class="form-group">
+            <label for="regBloodGroup">Blood Group</label>
+            <select id="regBloodGroup" required>
+              <option value="">Select Blood Group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="regAddress">Address</label>
+            <input type="text" id="regAddress" placeholder="e.g., Block C Hostel" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="btnRegisterSubmit">Create Patient Account &amp; Login</button>
+      </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION VIEW (Shown only after login) -->
+  <div id="appView" class="app-layout hidden">
+    <!-- Simple Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+            <path d="M12 7v10M7 12h10"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>EasyCare HMS</h1>
+          <p id="sidebarPortalLabel">Hospital Portal</p>
+        </div>
+      </div>
+
+      <div class="user-session-card">
+        <div class="user-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="user-session-name" id="sidebarUserName">User</div>
+          <div class="user-session-role" id="sidebarUserRole">Role</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <div id="hospitalNavGroup">
+          <div class="nav-group-label">Hospital Management</div>
+          <button class="nav-btn active" data-section="dashboard">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+            </span>
+            Dashboard
+          </button>
+
+          <button class="nav-btn" data-section="patients">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M19 8v6M16 11h6"></path>
+              </svg>
+            </span>
+            Patients
+          </button>
+
+          <button class="nav-btn" data-section="doctors">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="7" r="4"></circle>
+                <path d="M5.5 21a6.5 6.5 0 0 1 13 0"></path>
+                <path d="M12 14v5M9.5 16.5h5"></path>
+              </svg>
+            </span>
+            Doctors
+          </button>
+
+          <button class="nav-btn" data-section="appointments">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <path d="M16 2v4M8 2v4M3 10h18"></path>
+              </svg>
+            </span>
+            Appointments
+          </button>
+
+          <button class="nav-btn" data-section="billing">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                <path d="M8 7h8M8 11h8M8 15h5"></path>
+              </svg>
+            </span>
+            Billing
+          </button>
+        </div>
+
+        <div id="patientNavGroup" class="hidden">
+          <div class="nav-group-label">Patient Portal</div>
+          <button class="nav-btn" data-section="patient-dashboard">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+            </span>
+            My Dashboard
+          </button>
+
+          <button class="nav-btn" data-section="patient-book">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <path d="M12 10v6M9 13h6"></path>
+              </svg>
+            </span>
+            Book Appointment
+          </button>
+
+          <button class="nav-btn" data-section="patient-appointments">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <path d="M16 2v4M8 2v4M3 10h18"></path>
+              </svg>
+            </span>
+            My Appointments
+          </button>
+
+          <button class="nav-btn" data-section="patient-bills">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                <path d="M8 7h8M8 11h8M8 15h5"></path>
+              </svg>
+            </span>
+            My Bills
+          </button>
+
+          <button class="nav-btn" data-section="patient-doctors">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="7" r="4"></circle>
+                <path d="M5.5 21a6.5 6.5 0 0 1 13 0"></path>
+                <path d="M12 14v5M9.5 16.5h5"></path>
+              </svg>
+            </span>
+            Doctors
+          </button>
+        </div>
+
+        <div class="nav-group-label">Guide</div>
+        <button class="nav-btn" data-section="about">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 16v-4M12 8h.01"></path>
+            </svg>
+          </span>
+          About
+        </button>
+
+        <button type="button" class="nav-btn nav-logout" id="btnSidebarLogout">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </span>
+          Logout
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p><strong>Backend:</strong> C Server</p>
+        <p><strong>Database:</strong> SQLite</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu">
+          &#9776; Menu
+        </button>
+        <h2 id="pageTitle">Dashboard</h2>
+        <div class="topbar-actions">
+          <span class="status-pill" id="serverStatus">Connected</span>
+          <button type="button" class="btn btn-danger btn-sm" id="btnTopLogout">Logout</button>
+        </div>
+      </header>
+
+      <!-- Friendly Message Banner for Errors and Successes -->
+      <div id="alertBox" class="alert-box hidden" role="status" aria-live="polite">
+        <span id="alertMessage"></span>
+        <button type="button" class="alert-close" id="alertClose" aria-label="Close message">&times;</button>
+      </div>
+
+      <main class="content">
+        <!-- 1. DASHBOARD SECTION -->
+        <section id="section-dashboard" class="page-section active">
+          <div class="welcome-banner welcome-interactive">
+            <div>
+              <h3>Welcome to EasyCare Hospital Management</h3>
+              <p>Manage patients, doctors, appointments, and billing in one place. All changes are saved directly to SQLite through the C backend.</p>
+              <div class="quick-actions-row">
+                <button type="button" class="btn btn-primary btn-sm" data-jump="patients" data-focus="patientName">+ Add Patient</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-jump="doctors" data-focus="doctorName">+ Add Doctor</button>
+                <button type="button" class="btn btn-primary btn-sm" data-jump="appointments" data-focus="apptPatient">+ Book Appointment</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-jump="billing" data-focus="billPatient">+ Create Bill</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card stat-blue interactive-card" data-jump="patients">
+              <div class="stat-top">
+                <div class="stat-label">Total Patients</div>
+                <span class="stat-icon-badge badge-blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="statPatients">0</div>
+              <span class="stat-link">Manage Patients &rarr;</span>
+            </div>
+
+            <div class="stat-card stat-teal interactive-card" data-jump="doctors">
+              <div class="stat-top">
+                <div class="stat-label">Total Doctors</div>
+                <span class="stat-icon-badge badge-teal" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="7" r="4"></circle>
+                    <path d="M5.5 21a6.5 6.5 0 0 1 13 0"></path>
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="statDoctors">0</div>
+              <span class="stat-link">Manage Doctors &rarr;</span>
+            </div>
+
+            <div class="stat-card stat-blue interactive-card" data-jump="appointments">
+              <div class="stat-top">
+                <div class="stat-label">Today's Appointments</div>
+                <span class="stat-icon-badge badge-blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                    <path d="M16 2v4M8 2v4M3 10h18"></path>
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="statTodayAppointments">0</div>
+              <span class="stat-link">View Appointments &rarr;</span>
+            </div>
+
+            <div class="stat-card stat-teal interactive-card" data-jump="billing">
+              <div class="stat-top">
+                <div class="stat-label">Total Bills</div>
+                <span class="stat-icon-badge badge-teal" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                    <path d="M8 7h8M8 11h8M8 15h5"></path>
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="statBills">0</div>
+              <div class="stat-sub" id="statRevenue">Total Billed: $0.00</div>
+              <span class="stat-link">Open Billing &rarr;</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Appointments</h3>
+              <button class="btn btn-secondary" data-jump="appointments">Book New Appointment</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Patient Name</th>
+                    <th>Doctor Name</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Quick Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardAppointmentsBody">
+                  <tr><td colspan="7" class="empty-cell">Loading appointments...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. PATIENT MANAGEMENT SECTION -->
+        <section id="section-patients" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Patient Registration Form</h3>
+              <span class="hint-badge" id="patientModeLabel">Adding New Patient</span>
+            </div>
+
+            <form id="patientForm" class="form-grid" novalidate>
+              <input type="hidden" id="patientEditId" value="" />
+
+              <div class="form-group">
+                <label for="patientName">Patient Name</label>
+                <input type="text" id="patientName" placeholder="e.g., Aarav Sharma" required />
+              </div>
+
+              <div class="form-group">
+                <label for="patientAge">Age</label>
+                <input type="number" id="patientAge" min="0" max="120" placeholder="e.g., 21" required />
+              </div>
+
+              <div class="form-group">
+                <label for="patientGender">Gender</label>
+                <select id="patientGender" required>
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="patientPhone">Phone Number</label>
+                <input type="text" id="patientPhone" placeholder="e.g., 9876543210" required />
+              </div>
+
+              <div class="form-group">
+                <label for="patientBloodGroup">Blood Group</label>
+                <select id="patientBloodGroup" required>
+                  <option value="">Select Blood Group</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                </select>
+              </div>
+
+              <div class="form-group form-full">
+                <label for="patientAddress">Address</label>
+                <input type="text" id="patientAddress" placeholder="e.g., 14 College Road, Green Park" required />
+              </div>
+
+              <div class="button-row form-full">
+                <button type="button" class="btn btn-primary" id="btnAddPatient">Add Patient</button>
+                <button type="button" class="btn btn-secondary" id="btnViewPatients">View Patients</button>
+                <button type="button" class="btn btn-warning" id="btnEditPatient">Edit Patient</button>
+                <button type="button" class="btn btn-danger" id="btnDeletePatient">Delete Patient</button>
+                <button type="button" class="btn btn-light" id="btnClearPatient">Clear Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card" id="patientsTableCard">
+            <div class="card-header">
+              <h3>Registered Patients &amp; Schedule Status</h3>
+              <span class="hint-badge" id="patientFilterCount">0 Patients</span>
+            </div>
+            <div class="table-toolbar">
+              <input type="search" id="patientSearchInput" class="search-input" placeholder="Search patients by name, phone, address, or blood group..." />
+              <div class="filter-pills" id="patientFilterPills">
+                <button type="button" class="filter-pill active" data-patient-filter="all">All</button>
+                <button type="button" class="filter-pill" data-patient-filter="Scheduled">Scheduled</button>
+                <button type="button" class="filter-pill" data-patient-filter="Completed">Completed</button>
+              </div>
+            </div>
+            <div id="selectedPatientDetails" class="patient-detail-box hidden"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Patient Name</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Phone Number</th>
+                    <th>Address</th>
+                    <th>Blood Group</th>
+                    <th>Schedule Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="patientsTableBody">
+                  <tr><td colspan="9" class="empty-cell">Loading patients...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. DOCTOR MANAGEMENT SECTION -->
+        <section id="section-doctors" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Doctor Details Form</h3>
+              <span class="hint-badge" id="doctorModeLabel">Adding New Doctor</span>
+            </div>
+
+            <form id="doctorForm" class="form-grid" novalidate>
+              <input type="hidden" id="doctorEditId" value="" />
+
+              <div class="form-group">
+                <label for="doctorName">Doctor Name</label>
+                <input type="text" id="doctorName" placeholder="e.g., Dr. Ananya Rao" required />
+              </div>
+
+              <div class="form-group">
+                <label for="doctorCode">Doctor ID</label>
+                <input type="text" id="doctorCode" placeholder="e.g., DOC-104" required />
+              </div>
+
+              <div class="form-group">
+                <label for="doctorSpecialization">Specialization</label>
+                <input type="text" id="doctorSpecialization" placeholder="e.g., General Physician" required />
+              </div>
+
+              <div class="form-group">
+                <label for="doctorPhone">Phone Number</label>
+                <input type="text" id="doctorPhone" placeholder="e.g., 9900112233" required />
+              </div>
+
+              <div class="form-group">
+                <label for="doctorDepartment">Department</label>
+                <input type="text" id="doctorDepartment" placeholder="e.g., General Medicine" required />
+              </div>
+
+              <div class="form-group">
+                <label for="doctorAvailability">Availability Status</label>
+                <select id="doctorAvailability" required>
+                  <option value="Available">Available</option>
+                  <option value="Not Available">Not Available</option>
+                </select>
+              </div>
+
+              <div class="button-row form-full">
+                <button type="button" class="btn btn-primary" id="btnAddDoctor">Add Doctor</button>
+                <button type="button" class="btn btn-secondary" id="btnViewDoctors">View Doctors</button>
+                <button type="button" class="btn btn-warning" id="btnEditDoctor">Edit Doctor</button>
+                <button type="button" class="btn btn-danger" id="btnDeleteDoctor">Delete Doctor</button>
+                <button type="button" class="btn btn-light" id="btnClearDoctor">Clear Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card" id="doctorsTableCard">
+            <div class="card-header">
+              <h3>Hospital Doctors</h3>
+              <span class="hint-badge" id="doctorFilterCount">0 Doctors</span>
+            </div>
+            <div class="table-toolbar">
+              <input type="search" id="doctorSearchInput" class="search-input" placeholder="Search doctors by name, Doctor ID, specialization, or department..." />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Doctor ID</th>
+                    <th>Doctor Name</th>
+                    <th>Specialization</th>
+                    <th>Phone Number</th>
+                    <th>Department</th>
+                    <th>Availability</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="doctorsTableBody">
+                  <tr><td colspan="7" class="empty-cell">Loading doctors...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. APPOINTMENT MANAGEMENT SECTION -->
+        <section id="section-appointments" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Book an Appointment</h3>
+            </div>
+
+            <form id="appointmentForm" class="form-grid" novalidate>
+              <div class="form-group">
+                <label for="apptPatient">Patient Name</label>
+                <select id="apptPatient" required>
+                  <option value="">Select Patient</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="apptDoctor">Doctor Name</label>
+                <select id="apptDoctor" required>
+                  <option value="">Select Doctor</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="apptDate">Appointment Date</label>
+                <input type="date" id="apptDate" required />
+              </div>
+
+              <div class="form-group">
+                <label for="apptTime">Appointment Time</label>
+                <input type="time" id="apptTime" required />
+              </div>
+
+              <div class="form-group form-full">
+                <label for="apptStatus">Appointment Status</label>
+                <select id="apptStatus" required>
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+
+              <div class="button-row form-full">
+                <button type="submit" class="btn btn-primary" id="btnBookAppointment">Book Appointment</button>
+                <button type="button" class="btn btn-secondary" id="btnViewAppointments">View Appointments</button>
+                <button type="button" class="btn btn-light" id="btnClearAppointment">Clear Form</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card" id="appointmentsTableCard">
+            <div class="card-header">
+              <h3>Booked Appointments</h3>
+              <span class="hint-badge" id="apptFilterCount">0 Appointments</span>
+            </div>
+            <div class="table-toolbar">
+              <input type="search" id="apptSearchInput" class="search-input" placeholder="Search by patient name, doctor name, or date..." />
+              <div class="filter-pills" id="apptFilterPills">
+                <button type="button" class="filter-pill active" data-appt-filter="all">All</button>
+                <button type="button" class="filter-pill" data-appt-filter="Scheduled">Scheduled</button>
+                <button type="button" class="filter-pill" data-appt-filter="Completed">Completed</button>
+                <button type="button" class="filter-pill" data-appt-filter="Cancelled">Cancelled</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Patient Name</th>
+                    <th>Doctor Name</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="appointmentsTableBody">
+                  <tr><td colspan="7" class="empty-cell">Loading appointments...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. BILLING MANAGEMENT SECTION -->
+        <section id="section-billing" class="page-section">
+          <div class="billing-split">
+            <div class="card">
+              <div class="card-header">
+                <h3>Generate Patient Bill</h3>
+              </div>
+
+              <form id="billingForm" class="form-grid" novalidate>
+                <div class="form-group">
+                  <label for="hospitalNameInput">Hospital Name (Fixed for Printed Bill)</label>
+                  <input type="text" id="hospitalNameInput" value="EasyCare Hospital" readonly class="fixed-readonly" />
+                </div>
+
+                <div class="form-group">
+                  <label for="billPatient">Patient Name</label>
+                  <select id="billPatient" required>
+                    <option value="">Select Patient</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="billConsultation">Consultation Fee ($)</label>
+                  <input type="number" id="billConsultation" min="0" step="0.01" value="0" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="billMedicine">Medicine Charges ($)</label>
+                  <input type="number" id="billMedicine" min="0" step="0.01" value="0" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="billTreatment">Treatment Charges ($)</label>
+                  <input type="number" id="billTreatment" min="0" step="0.01" value="0" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="billTotal">Total Amount ($)</label>
+                  <input type="text" id="billTotal" value="0.00" readonly class="total-readonly" />
+                </div>
+
+                <div class="button-row form-full">
+                  <button type="submit" class="btn btn-primary" id="btnGenerateBill">Generate Bill</button>
+                  <button type="button" class="btn btn-secondary" id="btnViewBills">View Bills</button>
+                  <button type="button" class="btn btn-light" id="btnClearBill">Clear Form</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card live-receipt-card">
+              <div class="card-header">
+                <h3>Live Receipt Preview</h3>
+                <span class="hint-badge">Updates Automatically</span>
+              </div>
+              <div id="liveBillPreview" class="live-receipt-body"></div>
+            </div>
+          </div>
+
+          <div class="card" id="billsTableCard">
+            <div class="card-header">
+              <h3>Saved Bills</h3>
+              <button type="button" class="btn btn-secondary" id="btnPrintAllBills">Print All Bills</button>
+            </div>
+            <div class="table-toolbar">
+              <input type="search" id="billSearchInput" class="search-input" placeholder="Search saved bills by patient name or bill ID..." />
+              <span class="hint-badge" id="billFilterCount">0 Bills</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Bill ID</th>
+                    <th>Patient Name</th>
+                    <th>Consultation Fee</th>
+                    <th>Medicine Charges</th>
+                    <th>Treatment Charges</th>
+                    <th>Total Amount</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="billsTableBody">
+                  <tr><td colspan="7" class="empty-cell">Loading bills...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. PATIENT DASHBOARD (INDIVIDUAL PATIENT PORTAL OVERVIEW) -->
+        <section id="section-patient-dashboard" class="page-section">
+          <div class="welcome-banner welcome-interactive">
+            <div>
+              <h3 id="patientPortalHeading">Welcome to Your Patient Dashboard</h3>
+              <p>Track your upcoming visits, book appointments with hospital doctors, and view or print your medical bills.</p>
+              <div class="quick-actions-row">
+                <button type="button" class="btn btn-primary btn-sm" data-jump="patient-book" data-focus="portalApptDoctor">+ Book Appointment</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-jump="patient-appointments">My Appointments</button>
+                <button type="button" class="btn btn-primary btn-sm" data-jump="patient-bills">My Bills &amp; Receipts</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-jump="patient-doctors">Browse Doctors</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card stat-blue interactive-card" data-jump="patient-appointments">
+              <div class="stat-top">
+                <div class="stat-label">Scheduled Visits</div>
+                <span class="stat-icon-badge badge-blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                    <path d="M16 2v4M8 2v4M3 10h18"></path>
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="ptStatScheduled">0</div>
+              <span class="stat-link">View Appointments &rarr;</span>
+            </div>
+
+            <div class="stat-card stat-teal interactive-card" data-jump="patient-appointments">
+              <div class="stat-top">
+                <div class="stat-label">Completed Visits</div>
+                <span class="stat-icon-badge badge-teal" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="ptStatCompleted">0</div>
+              <span class="stat-link">Visit History &rarr;</span>
+            </div>
+
+            <div class="stat-card stat-blue interactive-card" data-jump="patient-bills">
+              <div class="stat-top">
+                <div class="stat-label">My Total Bills</div>
+                <span class="stat-icon-badge badge-blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                    <path d="M8 7h8M8 11h8M8 15h5"></path>
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="ptStatBills">0</div>
+              <span class="stat-link">View Bills &rarr;</span>
+            </div>
+
+            <div class="stat-card stat-teal interactive-card" data-jump="patient-bills">
+              <div class="stat-top">
+                <div class="stat-label">Total Billed Amount</div>
+                <span class="stat-icon-badge badge-teal" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="ptStatAmount">$0.00</div>
+              <span class="stat-link">Print Receipts &rarr;</span>
+            </div>
+          </div>
+
+          <div id="portalPatientProfile" class="patient-detail-box hidden"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Appointments</h3>
+              <button type="button" class="btn btn-secondary" data-jump="patient-book">Book New Appointment</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Doctor Name</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="portalRecentAppointmentsBody">
+                  <tr><td colspan="5" class="empty-cell">Loading appointments...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6B. PATIENT: BOOK APPOINTMENT -->
+        <section id="section-patient-book" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Book My Appointment</h3>
+              <span class="hint-text">Choose a doctor, date, and time to schedule your hospital visit.</span>
+            </div>
+            <form id="portalApptForm" class="form-grid" novalidate>
+              <div class="form-group">
+                <label for="portalApptDoctor">Choose Doctor</label>
+                <select id="portalApptDoctor" required>
+                  <option value="">Select Doctor</option>
+                </select>
+                <p id="portalDoctorAvailNotice" class="doctor-avail-notice hidden"></p>
+              </div>
+
+              <div class="form-group">
+                <label for="portalApptDate">Preferred Date</label>
+                <input type="date" id="portalApptDate" required />
+              </div>
+
+              <div class="form-group">
+                <label for="portalApptTime">Preferred Time</label>
+                <input type="time" id="portalApptTime" required />
+              </div>
+
+              <div class="form-group" style="justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary" id="btnPortalBookAppt">Book My Appointment</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 6C. PATIENT: MY APPOINTMENTS -->
+        <section id="section-patient-appointments" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>My Appointments</h3>
+              <span class="hint-badge" id="portalApptCount">0 Appointments</span>
+            </div>
+            <div class="table-toolbar">
+              <input type="search" id="portalApptSearchInput" class="search-input" placeholder="Search my appointments by doctor or date..." />
+              <div class="filter-pills" id="portalApptFilterPills">
+                <button type="button" class="filter-pill active" data-portal-appt-filter="all">All</button>
+                <button type="button" class="filter-pill" data-portal-appt-filter="Scheduled">Scheduled</button>
+                <button type="button" class="filter-pill" data-portal-appt-filter="Completed">Completed</button>
+                <button type="button" class="filter-pill" data-portal-appt-filter="Cancelled">Cancelled</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Doctor Name</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="portalAppointmentsBody">
+                  <tr><td colspan="6" class="empty-cell">Loading appointments...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6D. PATIENT: MY BILLS & RECEIPTS -->
+        <section id="section-patient-bills" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>My Bills &amp; Receipts</h3>
+              <span class="hint-badge" id="portalBillCount">0 Bills</span>
+            </div>
+            <div class="table-toolbar">
+              <input type="search" id="portalBillSearchInput" class="search-input" placeholder="Search my bills by bill ID or date..." />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Bill ID</th>
+                    <th>Date</th>
+                    <th>Consultation Fee</th>
+                    <th>Medicine Charges</th>
+                    <th>Treatment Charges</th>
+                    <th>Total Amount</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="portalBillsBody">
+                  <tr><td colspan="7" class="empty-cell">Loading bills...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6E. PATIENT: AVAILABLE DOCTORS -->
+        <section id="section-patient-doctors" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Available Hospital Doctors</h3>
+              <span class="hint-badge" id="portalDoctorCount">0 Doctors</span>
+            </div>
+            <div class="table-toolbar">
+              <input type="search" id="portalDoctorSearchInput" class="search-input" placeholder="Search doctors by name, specialization, or department..." />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Doctor ID</th>
+                    <th>Doctor Name</th>
+                    <th>Specialization</th>
+                    <th>Department</th>
+                    <th>Phone</th>
+                    <th>Availability</th>
+                    <th>Quick Book</th>
+                  </tr>
+                </thead>
+                <tbody id="portalDoctorsBody">
+                  <tr><td colspan="7" class="empty-cell">Loading doctors...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. ABOUT SECTION -->
+        <section id="section-about" class="page-section">
+          <div class="card">
+            <h3>About EasyCare Hospital Management System</h3>
+            <p class="about-lead">
+              This beginner-friendly web application is built for 1st-year college students to understand how hospitals organize daily work and how software connects a web interface, a C backend, and a database.
+            </p>
+          </div>
+
+          <div class="about-grid">
+            <div class="card">
+              <h4>1. How a Hospital Works</h4>
+              <ol class="simple-list">
+                <li><strong>Patient Registration:</strong> A patient arrives and their name, age, contact details, and blood group are recorded.</li>
+                <li><strong>Doctor Directory:</strong> Doctors are listed by specialization and department so staff know who is available.</li>
+                <li><strong>Appointments:</strong> A patient is matched with a doctor for a specific date and time.</li>
+                <li><strong>Billing:</strong> After consultation and treatment, fees are added up to produce a clear bill.</li>
+              </ol>
+            </div>
+
+            <div class="card">
+              <h4>2. How This Software Works</h4>
+              <ul class="simple-list">
+                <li><strong>Frontend (HTML, CSS, JavaScript):</strong> Displays clean forms and tables in your browser and sends requests using <code>fetch()</code>.</li>
+                <li><strong>Backend (C Language):</strong> A lightweight HTTP server written in C receives requests, validates inputs, and returns JSON data.</li>
+                <li><strong>Database (SQLite):</strong> Stores all patients, doctors, appointments, and bills inside <code>hospital.db</code> so nothing is lost when you restart.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive Confirm Dialog Modal -->
+  <div id="confirmModal" class="print-modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="confirm-modal-card">
+      <h3 id="confirmModalTitle">Confirm Action</h3>
+      <p id="confirmModalMessage"></p>
+      <div class="button-row" style="justify-content: flex-end;">
+        <button type="button" class="btn btn-light" id="btnConfirmCancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Hospital Document Modal -->
+  <div id="printModal" class="print-modal hidden" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
+    <div class="print-modal-card">
+      <div class="print-modal-toolbar no-print">
+        <h3 id="printModalTitle">Hospital Document Print Preview</h3>
+        <div class="row-actions">
+          <button type="button" class="btn btn-primary" id="btnPrintNow">Print / Save as PDF</button>
+          <button type="button" class="btn btn-light" id="btnClosePrint">Close</button>
+        </div>
+      </div>
+      <div id="printDocumentArea" class="print-document"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

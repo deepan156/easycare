@@ -1,0 +1,6 @@
+backend/
+hospital_server.exe
+hospital.db
+build.bat
+run.bat
+README.md
