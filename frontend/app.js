@@ -477,7 +477,7 @@ async function apiRequest(url, options = {}) {
   } catch (err) {
     if (err.name === "TypeError") {
       setServerConnected(false);
-      throw new Error("Could not connect to the C backend server. Make sure hospital_server.exe is running.");
+      throw new Error("Could not connect to the hospital server. Please make sure the server is running.");
     }
     throw err;
   }
@@ -613,8 +613,8 @@ async function enterAuthenticatedPortal(user) {
   document.getElementById("patientNavGroup").classList.toggle("hidden", isHospital);
 
   const footer = document.querySelector(".sidebar-footer");
-  if (footer && IS_STATIC_HOST) {
-    footer.innerHTML = "<p><strong>Hosted:</strong> Vercel</p><p><strong>Storage:</strong> Browser Saved</p>";
+  if (footer) {
+    footer.innerHTML = "<p><strong>Hospital:</strong> EasyCare Hospital</p><p><strong>Care Desk:</strong> 24/7 Support</p>";
   }
 
   calculateBillTotal();
@@ -952,7 +952,7 @@ async function addPatient() {
     const loginInfo = res.username
       ? ` Patient login created -> Username: "${res.username}", Password: "patient123".`
       : "";
-    showAlert(`Patient added and saved to SQLite database.${loginInfo}`, "success");
+    showAlert(`Patient registered and saved.${loginInfo}`, "success");
   } catch (err) {
     showAlert(err.message, "error");
   }
@@ -1162,7 +1162,7 @@ async function addDoctor() {
     clearDoctorForm();
     await loadDoctors();
     await loadDashboard();
-    showAlert("Doctor added and saved to SQLite database.", "success");
+    showAlert("Doctor added to hospital directory.", "success");
   } catch (err) {
     showAlert(err.message, "error");
   }
